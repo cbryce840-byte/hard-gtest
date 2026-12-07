@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soft G &amp; Hard G Explorer — Kid-Friendly Phonics</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rela="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #f0f9ff 0%, #fefce8 100%);
+      min-height: 100vh;
+    }
+    @keyframes gentlePop {
+      0% { transform: scale(0.95); }
+      50% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-pop { animation: gentlePop 0.28s ease-out; }
+    .animate-wiggle { animation: wiggle 0.35s ease-in-out; }
+    .word-card-selected {
+      ring: 4px;
+      box-shadow: 0 0 0 4px #3b82f6, 0 10px 20px -5px rgba(59, 130, 246, 0.35);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-sky-200">
+  <div class="max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 bg-white/90 backdrop-blur border border-sky-100 rounded-2xl px-4 py-3 shadow-sm mb-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white font-extrabold text-2xl flex items-center justify-center shadow-sm">
+          G
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">Soft G &amp; Hard G Explorer</h1>
+          <p class="text-xs sm:text-sm text-slate-500 font-medium">Simple phonics practice &amp; custom word builder</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-full text-sm font-bold" title="Stars earned">
+          <span>⭐</span>
+          <span id="starCount">0</span>
+        </div>
+        <button id="soundToggleBtn" type="button" class="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-full text-sm font-semibold transition cursor-pointer">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel" class="hidden sm:inline">Sound On</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5" aria-label="Activity tabs">
+      <button type="button" data-tab="builder" class="tab-btn flex items-center justify-center gap-2 px-3 py-3 rounded-xl font-bold text-sm sm:text-base transition cursor-pointer bg-sky-600 text-white shadow-sm">
+        <span>🔤</span><span>1. G + Letter</span>
+      </button>
+      <button type="button" data-tab="match" class="tab-btn flex items-center justify-center gap-2 px-3 py-3 rounded-xl font-bold text-sm sm:text-base transition cursor-pointer bg-white text-slate-700 hover:bg-sky-50 border border-slate-200">
+        <span>🧩</span><span>2. Word Match</span>
+      </button>
+      <button type="button" data-tab="quiz" class="tab-btn flex items-center justify-center gap-2 px-3 py-3 rounded-xl font-bold text-sm sm:text-base transition cursor-pointer bg-white text-slate-700 hover:bg-sky-50 border border-slate-200">
+        <span>🎯</span><span>3. Soft or Hard?</span>
+      </button>
+      <button type="button" data-tab="custom" class="tab-btn flex items-center justify-center gap-2 px-3 py-3 rounded-xl font-bold text-sm sm:text-base transition cursor-pointer bg-white text-slate-700 hover:bg-sky-50 border border-slate-200">
+        <span>✏️</span><span>4. Add Words</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: G + LETTER SOUND MAKER -->
+    <section id="tab-builder" class="tab-panel space-y-5">
+      <div class="bg-white rounded-3xl border border-sky-100 shadow-sm p-5 sm:p-7">
+        <div class="text-center max-w-xl mx-auto mb-6">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-1">Tap a letter to see what sound G makes!</h2>
+          <p class="text-sm sm:text-base text-slate-600">Look at the letter <strong>right after G</strong>. It tells G which sound to say.</p>
+        </div>
+
+        <!-- Two Rule Groups -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          <!-- Hard G Group -->
+          <div class="bg-emerald-50/80 border-2 border-emerald-200 rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center gap-1.5 bg-emerald-600 text-white text-xs font-extrabold uppercase tracking-wide px-2.5 py-1 rounded-full">Hard G = /g/</span>
+              <span class="text-xs font-semibold text-emerald-800">Like "guh" in 🐐 goat</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-vowel="A" class="vowel-btn bg-white hover:bg-emerald-100 border-2 border-emerald-300 rounded-xl py-3 font-extrabold text-lg text-emerald-900 transition cursor-pointer shadow-xs">
+                G + A
+              </button>
+              <button type="button" data-vowel="O" class="vowel-btn bg-white hover:bg-emerald-100 border-2 border-emerald-300 rounded-xl py-3 font-extrabold text-lg text-emerald-900 transition cursor-pointer shadow-xs">
+                G + O
+              </button>
+              <button type="button" data-vowel="U" class="vowel-btn bg-white hover:bg-emerald-100 border-2 border-emerald-300 rounded-xl py-3 font-extrabold text-lg text-emerald-900 transition cursor-pointer shadow-xs">
+                G + U
+              </button>
+            </div>
+          </div>
+
+          <!-- Soft G Group -->
+          <div class="bg-violet-50/80 border-2 border-violet-200 rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center gap-1.5 bg-violet-600 text-white text-xs font-extrabold uppercase tracking-wide px-2.5 py-1 rounded-full">Soft G = /j/</span>
+              <span class="text-xs font-semibold text-violet-800">Like "juh" in 💎 gem</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-vowel="E" class="vowel-btn bg-white hover:bg-violet-100 border-2 border-violet-300 rounded-xl py-3 font-extrabold text-lg text-violet-900 transition cursor-pointer shadow-xs">
+                G + E
+              </button>
+              <button type="button" data-vowel="I" class="vowel-btn bg-white hover:bg-violet-100 border-2 border-violet-300 rounded-xl py-3 font-extrabold text-lg text-violet-900 transition cursor-pointer shadow-xs">
+                G + I
+              </button>
+              <button type="button" data-vowel="Y" class="vowel-btn bg-white hover:bg-violet-100 border-2 border-violet-300 rounded-xl py-3 font-extrabold text-lg text-violet-900 transition cursor-pointer shadow-xs">
+                G + Y
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Big Interactive Equation Display -->
+        <div id="builderResult" class="rounded-2xl border-2 border-emerald-300 bg-gradient-to-br from-emerald-50 to-white p-5 sm:p-6 text-center transition-all">
+          <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-4 mb-4">
+            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-900 text-white font-extrabold text-3xl flex items-center justify-center shadow">G</span>
+            <span class="text-2xl font-extrabold text-slate-400">+</span>
+            <span id="eqVowel" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-emerald-600 text-white font-extrabold text-3xl flex items-center justify-center shadow">U</span>
+            <span class="text-2xl font-extrabold text-slate-400">=</span>
+            <span id="eqSound" class="px-5 h-14 sm:h-16 rounded-2xl bg-emerald-100 border-2 border-emerald-400 text-emerald-900 font-extrabold text-xl sm:text-2xl flex items-center justify-center shadow-xs">
+              /g/ (Hard G)
+            </span>
+          </div>
+
+          <p id="eqExplain" class="text-base sm:text-lg font-semibold text-slate-700 mb-4">
+            When <strong>G</strong> is followed by <strong>U</strong>, it says <strong>"guh"</strong> (Hard G)!
+          </p>
+
+          <button id="speakRuleBtn" type="button" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-bold px-5 py-2.5 rounded-full text-sm sm:text-base transition cursor-pointer mb-5">
+            <span>🔊</span><span>Hear This Sound</span>
+          </button>
+
+          <!-- 3 Example Words for selected combination -->
+          <div id="eqExamples" class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto"></div>
+        </div>
+
+        <!-- Simple Rule Breakers Tip -->
+        <div class="mt-5 bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-amber-900 text-sm sm:text-base">👀 Watch out for sneaky Rule Breakers!</p>
+            <p class="text-xs sm:text-sm text-amber-800">A few common words have <strong>G + E</strong> or <strong>G + I</strong> but still say Hard G (/g/): <strong>get</strong>, <strong>gift</strong>, <strong>girl</strong>, <strong>give</strong>.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 shrink-0">
+            <button type="button" data-say="get" class="say-chip bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">🔊 get</button>
+            <button type="button" data-say="gift" class="say-chip bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">🔊 gift</button>
+            <button type="button" data-say="girl" class="say-chip bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">🔊 girl</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: WORD MATCH GAME -->
+    <section id="tab-match" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-3xl border border-sky-100 shadow-sm p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Match Each Word to the Right G!</h2>
+            <p class="text-sm text-slate-600">Tap a word below, then tap <strong>Hard G</strong> or <strong>Soft G</strong> (or drag it in).</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="matchProgress" class="text-sm font-bold text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1.5 rounded-full">0 / 6 matched</span>
+            <button id="newMatchBtn" type="button" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-4 py-2 rounded-xl text-sm transition cursor-pointer">
+              🔄 New Words
+            </button>
+          </div>
+        </div>
+
+        <!-- Feedback Banner -->
+        <div id="matchFeedback" class="hidden rounded-xl px-4 py-3 text-sm sm:text-base font-bold mb-4"></div>
+
+        <!-- Word Pool -->
+        <div id="matchPool" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6"></div>
+
+        <!-- Two Drop / Tap Buckets -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div id="bucketHard" data-bucket="hard" class="bucket-zone rounded-2xl border-3 border-dashed border-emerald-400 bg-emerald-50/70 hover:bg-emerald-100/70 p-4 min-h-[160px] transition cursor-pointer">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="text-lg font-extrabold text-emerald-900">🐐 Hard G (/g/)</h3>
+                <p class="text-xs font-semibold text-emerald-700">Sounds like "guh" (goat, gum)</p>
+              </div>
+              <span class="text-xs font-bold bg-emerald-600 text-white px-2.5 py-1 rounded-full">Tap to place</span>
+            </div>
+            <div id="bucketHardList" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div id="bucketSoft" data-bucket="soft" class="bucket-zone rounded-2xl border-3 border-dashed border-violet-400 bg-violet-50/70 hover:bg-violet-100/70 p-4 min-h-[160px] transition cursor-pointer">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="text-lg font-extrabold text-violet-900">💎 Soft G (/j/)</h3>
+                <p class="text-xs font-semibold text-violet-700">Sounds like "juh" (gem, gym)</p>
+              </div>
+              <span class="text-xs font-bold bg-violet-600 text-white px-2.5 py-1 rounded-full">Tap to place</span>
+            </div>
+            <div id="bucketSoftList" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: QUIZ (SOFT G OR HARD G?) -->
+    <section id="tab-quiz" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-3xl border border-sky-100 shadow-sm p-5 sm:p-7">
+        <!-- Source Filter & Score -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Words:</span>
+            <button type="button" data-qfilter="all" class="qfilter-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-sky-600 text-white cursor-pointer">All Words</button>
+            <button type="button" data-qfilter="custom" class="qfilter-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+              My Custom Words (<span id="customCountBadge">0</span>)
+            </button>
+          </div>
+          <div class="text-sm font-bold text-slate-600">
+            Streak: <span id="quizStreak" class="text-amber-600">0 🔥</span>
+          </div>
+        </div>
+
+        <!-- Quiz Card -->
+        <div id="quizCard" class="max-w-xl mx-auto text-center py-4">
+          <div id="quizSourceTag" class="inline-block text-xs font-bold px-3 py-1 rounded-full bg-sky-100 text-sky-800 mb-3">Starter Word</div>
+          <div class="flex items-center justify-center gap-3 mb-2">
+            <span id="quizEmoji" class="text-4xl sm:text-5xl">🦒</span>
+            <h2 id="quizWord" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900">giraffe</h2>
+          </div>
+
+          <div class="flex items-center justify-center gap-2 my-4">
+            <button id="quizSpeakBtn" type="button" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-4 py-2 rounded-full text-sm transition cursor-pointer">
+              <span>🔊</span><span>Hear Word</span>
+            </button>
+            <button id="quizHintBtn" type="button" class="inline-flex items-center gap-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-4 py-2 rounded-full text-sm transition cursor-pointer">
+              <span>💡</span><span>Hint</span>
+            </button>
+          </div>
+
+          <p id="quizHintText" class="hidden text-sm font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 mb-4"></p>
+
+          <!-- Answer Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
+            <button id="ansHardBtn" type="button" class="quiz-ans-btn bg-emerald-500 hover:bg-emerald-600 text-white rounded-2xl py-4 px-5 font-extrabold text-lg sm:text-xl shadow-sm transition cursor-pointer">
+              🐐 Hard G (/g/)
+              <span class="block text-xs font-semibold opacity-90 mt-0.5">like "goat" or "gum"</span>
+            </button>
+            <button id="ansSoftBtn" type="button" class="quiz-ans-btn bg-violet-500 hover:bg-violet-600 text-white rounded-2xl py-4 px-5 font-extrabold text-lg sm:text-xl shadow-sm transition cursor-pointer">
+              💎 Soft G (/j/)
+              <span class="block text-xs font-semibold opacity-90 mt-0.5">like "gem" or "gym"</span>
+            </button>
+          </div>
+
+          <!-- Result & Next -->
+          <div id="quizFeedback" class="hidden mt-5 rounded-2xl p-4 text-center">
+            <p id="quizFeedbackMsg" class="text-base sm:text-lg font-extrabold mb-3"></p>
+            <button id="quizNextBtn" type="button" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-6 py-2.5 rounded-full text-sm sm:text-base transition cursor-pointer">
+              Next Word →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PARENT / TEACHER CUSTOM WORD BUILDER -->
+    <section id="tab-custom" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-3xl border border-sky-100 shadow-sm p-5 sm:p-7">
+        <div class="mb-5">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Add Your Own Words</h2>
+          <p class="text-sm sm:text-base text-slate-600">Type one word or a list (separated by commas or new lines). They'll be added right into the <strong>Soft or Hard?</strong> quiz and <strong>Word Match</strong>!</p>
+        </div>
+
+        <form id="customWordForm" class="bg-sky-50/70 border border-sky-200 rounded-2xl p-4 sm:p-5 mb-6 space-y-4">
+          <div>
+            <label for="customWordInput" class="block text-sm font-bold text-slate-800 mb-1.5">Enter word(s) with the letter G:</label>
+            <textarea id="customWordInput" rows="2" placeholder="e.g., magic, garden, cage, girl, giant" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base font-medium focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold text-slate-600">Sound type:</span>
+              <select id="customTypeSelect" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                <option value="auto">✨ Auto-detect (ge/gi/gy = Soft G)</option>
+                <option value="hard">🐐 Force Hard G (/g/)</option>
+                <option value="soft">💎 Force Soft G (/j/)</option>
+              </select>
+            </div>
+            <button type="submit" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm sm:text-base transition cursor-pointer">
+              + Add Word(s)
+            </button>
+          </div>
+          <p id="customFormMsg" class="hidden text-sm font-bold"></p>
+        </form>
+
+        <!-- Saved Custom Words List -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Your Custom Word List (<span id="customListCount">0</span>)</h3>
+          <div class="flex flex-wrap gap-2">
+            <button id="practiceCustomBtn" type="button" class="bg-violet-600 hover:bg-violet-700 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition cursor-pointer">
+              🎯 Practice These in Quiz
+            </button>
+            <button id="clearCustomBtn" type="button" class="bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-600 font-bold px-3 py-2 rounded-xl text-xs sm:text-sm transition cursor-pointer">
+              Clear All
+            </button>
+          </div>
+        </div>
+
+        <div id="customWordsList" class="space-y-2"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ---------- DATA ----------
+    const RULE_DATA = {
+      A: {
+        type: 'hard',
+        soundLabel: '/g/ (Hard G)',
+        sayPhrase: 'G plus A makes the hard G sound, guh. Like gate, game, and gas.',
+        explain: 'When <strong>G</strong> is followed by <strong>A</strong>, it says <strong>"guh"</strong> (Hard G)!',
+        examples: [
+          { word: 'gate', emoji: '⛩️' },
+          { word: 'game', emoji: '🎮' },
+          { word: 'gas', emoji: '⛽' }
+        ]
+      },
+      O: {
+        type: 'hard',
+        soundLabel: '/g/ (Hard G)',
+        sayPhrase: 'G plus O makes the hard G sound, guh. Like goat, gold, and go.',
+        explain: 'When <strong>G</strong> is followed by <strong>O</strong>, it says <strong>"guh"</strong> (Hard G)!',
+        examples: [
+          { word: 'goat', emoji: '🐐' },
+          { word: 'gold', emoji: '🪙' },
+          { word: 'go', emoji: '🚦' }
+        ]
+      },
+      U: {
+        type: 'hard',
+        soundLabel: '/g/ (Hard G)',
+        sayPhrase: 'G plus U makes the hard G sound, guh. Like gum, gull, and gust.',
+        explain: 'When <strong>G</strong> is followed by <strong>U</strong>, it says <strong>"guh"</strong> (Hard G)!',
+        examples: [
+          { word: 'gum', emoji: '🍬' },
+          { word: 'gull', emoji: '🐦' },
+          { word: 'gust', emoji: '💨' }
+        ]
+      },
+      E: {
+        type: 'soft',
+        soundLabel: '/j/ (Soft G)',
+        sayPhrase: 'G plus E makes the soft G sound, juh. Like gem, gentle, and cage.',
+        explain: 'When <strong>G</strong> is followed by <strong>E</strong>, it usually says <strong>"juh"</strong> (Soft G)!',
+        examples: [
+          { word: 'gem', emoji: '💎' },
+          { word: 'gentle', emoji: '🕊️' },
+          { word: 'cage', emoji: '🦜' }
+        ]
+      },
+      I: {
+        type: 'soft',
+        soundLabel: '/j/ (Soft G)',
+        sayPhrase: 'G plus I makes the soft G sound, juh. Like giant, giraffe, and magic.',
+        explain: 'When <strong>G</strong> is followed by <strong>I</strong>, it usually says <strong>"juh"</strong> (Soft G)!',
+        examples: [
+          { word: 'giant', emoji: '🧌' },
+          { word: 'giraffe', emoji: '🦒' },
+          { word: 'magic', emoji: '🪄' }
+        ]
+      },
+      Y: {
+        type: 'soft',
+        soundLabel: '/j/ (Soft G)',
+        sayPhrase: 'G plus Y makes the soft G sound, juh. Like gym, Egypt, and energy.',
+        explain: 'When <strong>G</strong> is followed by <strong>Y</strong>, it usually says <strong>"juh"</strong> (Soft G)!',
+        examples: [
+          { word: 'gym', emoji: '🏋️' },
+          { word: 'Egypt', emoji: '🐪' },
+          { word: 'energy', emoji: '⚡' }
+        ]
+      }
+    };
+
+    const STARTER_WORDS = [
+      { id: 's1', word: 'goat', type: 'hard', emoji: '🐐', source: 'starter' },
+      { id: 's2', word: 'gum', type: 'hard', emoji: '🍬', source: 'starter' },
+      { id: 's3', word: 'game', type: 'hard', emoji: '🎮', source: 'starter' },
+      { id: 's4', word: 'gate', type: 'hard', emoji: '⛩️', source: 'starter' },
+      { id: 's5', word: 'gold', type: 'hard', emoji: '🪙', source: 'starter' },
+      { id: 's6', word: 'grass', type: 'hard', emoji: '🌱', source: 'starter' },
+      { id: 's7', word: 'gift', type: 'hard', emoji: '🎁', source: 'starter', breaker: true },
+      { id: 's8', word: 'girl', type: 'hard', emoji: '👧', source: 'starter', breaker: true },
+      { id: 's9', word: 'gem', type: 'soft', emoji: '💎', source: 'starter' },
+      { id: 's10', word: 'giraffe', type: 'soft', emoji: '🦒', source: 'starter' },
+      { id: 's11', word: 'giant', type: 'soft', emoji: '🧌', source: 'starter' },
+      { id: 's12', word: 'gym', type: 'soft', emoji: '🏋️', source: 'starter' },
+      { id: 's13', word: 'magic', type: 'soft', emoji: '🪄', source: 'starter' },
+      { id: 's14', word: 'cage', type: 'soft', emoji: '🦜', source: 'starter' },
+      { id: 's15', word: 'orange', type: 'soft', emoji: '🍊', source: 'starter' },
+      { id: 's16', word: 'stage', type: 'soft', emoji: '🎭', source: 'starter' }
+    ];
+
+    // ---------- STATE ----------
+    const state = {
+      activeTab: 'builder',
+      soundOn: true,
+      stars: 0,
+      selectedVowel: 'U',
+      customWords: [],
+      matchRound: [],
+      matchSelectedId: null,
+      matchPlaced: {}, // id -> 'hard' | 'soft'
+      quizFilter: 'all',
+      quizCurrent: null,
+      quizAnswered: false,
+      quizStreak: 0
+    };
+
+    try {
+      const saved = localStorage.getItem('softHardG_customWords_v1');
+      if (saved) state.customWords = JSON.parse(saved);
+      const savedStars = localStorage.getItem('softHardG_stars_v1');
+      if (savedStars) state.stars = parseInt(savedStars, 10) || 0;
+    } catch (e) {}
+
+    function saveCustomWords() {
+      try {
+        localStorage.setItem('softHardG_customWords_v1', JSON.stringify(state.customWords));
+      } catch (e) {}
+    }
+
+    function addStar(amount = 1) {
+      state.stars += amount;
+      document.getElementById('starCount').textContent = state.stars;
+      try {
+        localStorage.setItem('softHardG_stars_v1', String(state.stars));
+      } catch (e) {}
+      if (state.stars > 0 && state.stars % 5 === 0 && typeof confetti === 'function') {
+        confetti({ particleCount: 55, spread: 60, origin: { y: 0.7 } });
+      }
+    }
+
+    // ---------- AUDIO (SPEECH + CHIMES) ----------
+    let audioCtx = null;
+    function playTone(isGood) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        if (isGood) {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.29);
+        } else {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(180, now + 0.18);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        }
+      } catch (e) {}
+    }
+
+    function speakText(text) {
+      if (!state.soundOn || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 0.88;
+        utter.pitch = 1.05;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    // ---------- HELPERS ----------
+    function detectGType(word) {
+      const clean = word.toLowerCase().trim();
+      const idx = clean.indexOf('g');
+      if (idx === -1) return 'hard';
+      // Check all 'g' occurrences; if any is followed by e, i, y -> soft
+      for (let i = 0; i < clean.length; i++) {
+        if (clean[i] === 'g') {
+          const next = clean[i + 1] || '';
+          if ('eiy'.includes(next)) return 'soft';
+        }
+      }
+      return 'hard';
+    }
+
+    function getHintForWord(item) {
+      const w = item.word.toLowerCase();
+      const idx = w.indexOf('g');
+      if (item.breaker) {
+        return `"${item.word}" is a sneaky rule breaker! Even though G is followed by "${w[idx + 1] || ''}", it still says Hard G (/g/).`;
+      }
+      if (idx !== -1 && idx + 1 < w.length) {
+        const next = w[idx + 1].toUpperCase();
+        if ('EIY'.includes(next)) {
+          return `Look right after G: it's the letter ${next}! Remember: G + ${next} usually says /j/ (Soft G).`;
+        }
+        return `Look right after G: it's the letter ${next}! Remember: G + ${next} says /g/ (Hard G).`;
+      }
+      return `Say "${item.word}" out loud! Does it sound like "guh" (Hard G) or "juh" (Soft G)?`;
+    }
+
+    function getAllWords() {
+      return [...STARTER_WORDS, ...state.customWords];
+    }
+
+    // ---------- TABS ----------
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = isActive
+          ? 'tab-btn flex items-center justify-center gap-2 px-3 py-3 rounded-xl font-bold text-sm sm:text-base transition cursor-pointer bg-sky-600 text-white shadow-sm'
+          : 'tab-btn flex items-center justify-center gap-2 px-3 py-3 rounded-xl font-bold text-sm sm:text-base transition cursor-pointer bg-white text-slate-700 hover:bg-sky-50 border border-slate-200';
+      });
+    }
+
+    // ---------- TAB 1: BUILDER ----------
+    function renderBuilder() {
+      const v = state.selectedVowel;
+      const data = RULE_DATA[v];
+      const isHard = data.type === 'hard';
+
+      document.querySelectorAll('.vowel-btn').forEach(btn => {
+        const active = btn.dataset.vowel === v;
+        if (RULE_DATA[btn.dataset.vowel].type === 'hard') {
+          btn.className = active
+            ? 'vowel-btn bg-emerald-600 text-white border-2 border-emerald-700 rounded-xl py-3 font-extrabold text-lg transition cursor-pointer shadow'
+            : 'vowel-btn bg-white hover:bg-emerald-100 border-2 border-emerald-300 rounded-xl py-3 font-extrabold text-lg text-emerald-900 transition cursor-pointer shadow-xs';
+        } else {
+          btn.className = active
+            ? 'vowel-btn bg-violet-600 text-white border-2 border-violet-700 rounded-xl py-3 font-extrabold text-lg transition cursor-pointer shadow'
+            : 'vowel-btn bg-white hover:bg-violet-100 border-2 border-violet-300 rounded-xl py-3 font-extrabold text-lg text-violet-900 transition cursor-pointer shadow-xs';
+        }
+      });
+
+      const box = document.getElementById('builderResult');
+      box.className = isHard
+        ? 'rounded-2xl border-2 border-emerald-300 bg-gradient-to-br from-emerald-50 to-white p-5 sm:p-6 text-center transition-all animate-pop'
+        : 'rounded-2xl border-2 border-violet-300 bg-gradient-to-br from-violet-50 to-white p-5 sm:p-6 text-center transition-all animate-pop';
+
+      const eqVowel = document.getElementById('eqVowel');
+      eqVowel.textContent = v;
+      eqVowel.className = isHard
+        ? 'w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-emerald-600 text-white font-extrabold text-3xl flex items-center justify-center shadow'
+        : 'w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-violet-600 text-white font-extrabold text-3xl flex items-center justify-center shadow';
+
+      const eqSound = document.getElementById('eqSound');
+      eqSound.textContent = data.soundLabel;
+      eqSound.className = isHard
+        ? 'px-5 h-14 sm:h-16 rounded-2xl bg-emerald-100 border-2 border-emerald-400 text-emerald-900 font-extrabold text-xl sm:text-2xl flex items-center justify-center shadow-xs'
+        : 'px-5 h-14 sm:h-16 rounded-2xl bg-violet-100 border-2 border-violet-400 text-violet-900 font-extrabold text-xl sm:text-2xl flex items-center justify-center shadow-xs';
+
+      document.getElementById('eqExplain').innerHTML = data.explain;
+
+      const exContainer = document.getElementById('eqExamples');
+      exContainer.innerHTML = data.examples.map(ex => `
+        <button type="button" data-say="${ex.word}" class="say-chip flex items-center justify-center gap-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 shadow-xs transition cursor-pointer">
+          <span class="text-2xl">${ex.emoji}</span>
+          <span class="font-extrabold text-lg text-slate-900">${ex.word}</span>
+          <span class="text-xs text-slate-400">🔊</span>
+        </button>
+      `).join('');
+    }
+
+    // ---------- TAB 2: WORD MATCH ----------
+    function startMatchRound() {
+      const all = getAllWords();
+      const hardPool = all.filter(w => w.type === 'hard').sort(() => Math.random() - 0.5);
+      const softPool = all.filter(w => w.type === 'soft').sort(() => Math.random() - 0.5);
+
+      // Prioritize custom words if present
+      const customHard = hardPool.filter(w => w.source === 'custom');
+      const starterHard = hardPool.filter(w => w.source !== 'custom');
+      const customSoft = softPool.filter(w => w.source === 'custom');
+      const starterSoft = softPool.filter(w => w.source !== 'custom');
+
+      const chosenHard = [...customHard, ...starterHard].slice(0, 3);
+      const chosenSoft = [...customSoft, ...starterSoft].slice(0, 3);
+
+      state.matchRound = [...chosenHard, ...chosenSoft].sort(() => Math.random() - 0.5);
+      state.matchSelectedId = null;
+      state.matchPlaced = {};
+      hideMatchFeedback();
+      renderMatch();
+    }
+
+    function showMatchFeedback(msg, isGood) {
+      const el = document.getElementById('matchFeedback');
+      el.textContent = msg;
+      el.className = isGood
+        ? 'rounded-xl px-4 py-3 text-sm sm:text-base font-bold mb-4 bg-emerald-100 text-emerald-900 border border-emerald-300'
+        : 'rounded-xl px-4 py-3 text-sm sm:text-base font-bold mb-4 bg-rose-100 text-rose-900 border border-rose-300';
+    }
+
+    function hideMatchFeedback() {
+      document.getElementById('matchFeedback').classList.add('hidden');
+    }
+
+    function placeMatchWord(wordId, targetType) {
+      const item = state.matchRound.find(w => w.id === wordId);
+      if (!item || state.matchPlaced[wordId]) return;
+
+      if (item.type === targetType) {
+        state.matchPlaced[wordId] = targetType;
+        state.matchSelectedId = null;
+        playTone(true);
+        addStar(1);
+        showMatchFeedback(`Awesome! "${item.word}" is ${targetType === 'hard' ? 'Hard G (/g/)' : 'Soft G (/j/)'}! ⭐`, true);
+        speakText(item.word);
+      } else {
+        playTone(false);
+        showMatchFeedback(`Not quite! ${getHintForWord(item)}`, false);
+        const card = document.querySelector(`[data-match-id="${wordId}"]`);
+        if (card) {
+          card.classList.remove('animate-wiggle');
+          void card.offsetWidth;
+          card.classList.add('animate-wiggle');
+        }
+      }
+      renderMatch();
+    }
+
+    function renderMatch() {
+      const poolEl = document.getElementById('matchPool');
+      const unplaced = state.matchRound.filter(w => !state.matchPlaced[w.id]);
+      const matchedCount = state.matchRound.length - unplaced.length;
+      document.getElementById('matchProgress').textContent = `${matchedCount} / ${state.matchRound.length} matched`;
+
+      if (unplaced.length === 0) {
+        poolEl.innerHTML = `
+          <div class="col-span-full bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 text-center animate-pop">
+            <p class="text-xl font-extrabold text-amber-900 mb-2">🎉 You matched all ${state.matchRound.length} words!</p>
+            <button type="button" onclick="startMatchRound()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition cursor-pointer">
+              Play Another Round
+            </button>
+          </div>
+        `;
+      } else {
+        poolEl.innerHTML = unplaced.map(w => {
+          const isSel = state.matchSelectedId === w.id;
+          return `
+            <div draggable="true" data-match-id="${w.id}" class="match-card flex items-center justify-between gap-2 bg-white hover:bg-sky-50 border-2 ${isSel ? 'border-sky-500 word-card-selected' : 'border-slate-200'} rounded-2xl px-3.5 py-3 shadow-xs transition cursor-pointer select-none">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-2xl shrink-0">${w.emoji || '📝'}</span>
+                <span class="font-extrabold text-base sm:text-lg text-slate-900 truncate">${w.word}</span>
+              </div>
+              <button type="button" data-say="${w.word}" class="say-btn shrink-0 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-sm cursor-pointer" title="Hear word">🔊</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const hardList = state.matchRound.filter(w => state.matchPlaced[w.id] === 'hard');
+      const softList = state.matchRound.filter(w => state.matchPlaced[w.id] === 'soft');
+
+      document.getElementById('bucketHardList').innerHTML = hardList.map(w => `
+        <span class="inline-flex items-center gap-1.5 bg-white border border-emerald-300 text-emerald-900 font-bold text-sm px-3 py-1.5 rounded-xl shadow-xs animate-pop">
+          <span>${w.emoji || '📝'}</span><span>${w.word}</span>
+        </span>
+      `).join('');
+
+      document.getElementById('bucketSoftList').innerHTML = softList.map(w => `
+        <span class="inline-flex items-center gap-1.5 bg-white border border-violet-300 text-violet-900 font-bold text-sm px-3 py-1.5 rounded-xl shadow-xs animate-pop">
+          <span>${w.emoji || '📝'}</span><span>${w.word}</span>
+        </span>
+      `).join('');
+    }
+
+    // ---------- TAB 3: QUIZ ----------
+    function getQuizPool() {
+      if (state.quizFilter === 'custom' && state.customWords.length > 0) {
+        return state.customWords;
+      }
+      return getAllWords();
+    }
+
+    function nextQuizWord() {
+      const pool = getQuizPool();
+      let candidate = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && state.quizCurrent && candidate.id === state.quizCurrent.id) {
+        candidate = pool.find(w => w.id !== state.quizCurrent.id) || candidate;
+      }
+      state.quizCurrent = candidate;
+      state.quizAnswered = false;
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      document.getElementById('customCountBadge').textContent = state.customWords.length;
+      document.getElementById('quizStreak').textContent = `${state.quizStreak} 🔥`;
+
+      document.querySelectorAll('.qfilter-btn').forEach(btn => {
+        const active = btn.dataset.qfilter === state.quizFilter;
+        btn.className = active
+          ? 'qfilter-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-sky-600 text-white cursor-pointer'
+          : 'qfilter-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
+      });
+
+      const item = state.quizCurrent;
+      if (!item) return;
+
+      document.getElementById('quizEmoji').textContent = item.emoji || '📝';
+      document.getElementById('quizWord').textContent = item.word;
+      document.getElementById('quizSourceTag').textContent = item.source === 'custom' ? '✏️ Your Custom Word' : '⭐ Starter Word';
+      document.getElementById('quizSourceTag').className = item.source === 'custom'
+        ? 'inline-block text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 mb-3'
+        : 'inline-block text-xs font-bold px-3 py-1 rounded-full bg-sky-100 text-sky-800 mb-3';
+
+      document.getElementById('quizHintText').classList.add('hidden');
+      document.getElementById('quizFeedback').classList.add('hidden');
+      document.getElementById('ansHardBtn').disabled = false;
+      document.getElementById('ansSoftBtn').disabled = false;
+      document.getElementById('ansHardBtn').classList.remove('opacity-50');
+      document.getElementById('ansSoftBtn').classList.remove('opacity-50');
+    }
+
+    function answerQuiz(choice) {
+      if (state.quizAnswered || !state.quizCurrent) return;
+      state.quizAnswered = true;
+      const item = state.quizCurrent;
+      const correct = item.type === choice;
+
+      const fb = document.getElementById('quizFeedback');
+      const msg = document.getElementById('quizFeedbackMsg');
+      fb.classList.remove('hidden');
+
+      document.getElementById('ansHardBtn').disabled = true;
+      document.getElementById('ansSoftBtn').disabled = true;
+      if (choice === 'hard') document.getElementById('ansSoftBtn').classList.add('opacity-50');
+      else document.getElementById('ansHardBtn').classList.add('opacity-50');
+
+      if (correct) {
+        state.quizStreak += 1;
+        addStar(1);
+        playTone(true);
+        fb.className = 'mt-5 rounded-2xl p-4 text-center bg-emerald-100 border border-emerald-300 text-emerald-900 animate-pop';
+        msg.textContent = `🎉 Correct! "${item.word}" has a ${item.type === 'hard' ? 'Hard G (/g/)' : 'Soft G (/j/)'} sound!`;
+      } else {
+        state.quizStreak = 0;
+        playTone(false);
+        fb.className = 'mt-5 rounded-2xl p-4 text-center bg-rose-100 border border-rose-300 text-rose-900 animate-wiggle';
+        msg.textContent = `Good try! "${item.word}" is ${item.type === 'hard' ? 'Hard G (/g/)' : 'Soft G (/j/)'}. ${getHintForWord(item)}`;
+      }
+      document.getElementById('quizStreak').textContent = `${state.quizStreak} 🔥`;
+      speakText(item.word);
+    }
+
+    // ---------- TAB 4: CUSTOM WORDS ----------
+    function renderCustomWords() {
+      document.getElementById('customListCount').textContent = state.customWords.length;
+      document.getElementById('customCountBadge').textContent = state.customWords.length;
+      const listEl = document.getElementById('customWordsList');
+
+      if (state.customWords.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-6 text-center text-slate-500 text-sm font-medium">
+            No custom words added yet. Type some words above (like <strong>magic, garden, cage, girl</strong>) and click <strong>+ Add Word(s)</strong>!
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = state.customWords.map(w => {
+        const isHard = w.type === 'hard';
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
+            <div class="flex items-center gap-2.5">
+              <span class="font-extrabold text-base text-slate-900">${w.word}</span>
+              <button type="button" data-toggle-id="${w.id}" class="toggle-type-btn text-xs font-extrabold px-2.5 py-1 rounded-full cursor-pointer transition ${isHard ? 'bg-emerald-100 text-emerald-900 border border-emerald-300 hover:bg-emerald-200' : 'bg-violet-100 text-violet-900 border border-violet-300 hover:bg-violet-200'}" title="Click to switch Soft/Hard">
+                ${isHard ? '🐐 Hard G (/g/)' : '💎 Soft G (/j/)'} ⇄
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" data-say="${w.word}" class="say-chip bg-white hover:bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer">🔊 Hear</button>
+              <button type="button" data-del-id="${w.id}" class="del-word-btn bg-white hover:bg-rose-100 text-rose-600 border border-slate-200 px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer">Remove</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ---------- EVENT LISTENERS ----------
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      state.soundOn = !state.soundOn;
+      document.getElementById('soundIcon').textContent = state.soundOn ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = state.soundOn ? 'Sound On' : 'Sound Off';
+      if (!state.soundOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
+
+    document.querySelectorAll('.vowel-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.selectedVowel = btn.dataset.vowel;
+        renderBuilder();
+        speakText(RULE_DATA[state.selectedVowel].sayPhrase);
+      });
+    });
+
+    document.getElementById('speakRuleBtn').addEventListener('click', () => {
+      speakText(RULE_DATA[state.selectedVowel].sayPhrase);
+    });
+
+    // Delegated speech chips
+    document.body.addEventListener('click', (e) => {
+      const sayBtn = e.target.closest('.say-chip, .say-btn');
+      if (sayBtn && sayBtn.dataset.say) {
+        e.stopPropagation();
+        speakText(sayBtn.dataset.say);
+      }
+    });
+
+    // Match interactions (Tap + Drag)
+    document.getElementById('matchPool').addEventListener('click', (e) => {
+      if (e.target.closest('.say-btn')) return;
+      const card = e.target.closest('.match-card');
+      if (!card) return;
+      const id = card.dataset.matchId;
+      state.matchSelectedId = state.matchSelectedId === id ? null : id;
+      renderMatch();
+      const item = state.matchRound.find(w => w.id === id);
+      if (item && state.matchSelectedId) speakText(item.word);
+    });
+
+    document.getElementById('matchPool').addEventListener('dragstart', (e) => {
+      const card = e.target.closest('.match-card');
+      if (card) e.dataTransfer.setData('text/plain', card.dataset.matchId);
+    });
+
+    document.querySelectorAll('.bucket-zone').forEach(zone => {
+      zone.addEventListener('click', () => {
+        if (state.matchSelectedId) {
+          placeMatchWord(state.matchSelectedId, zone.dataset.bucket);
+        }
+      });
+      zone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        zone.classList.add('ring-4', 'ring-sky-300');
+      });
+      zone.addEventListener('dragleave', () => {
+        zone.classList.remove('ring-4', 'ring-sky-300');
+      });
+      zone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        zone.classList.remove('ring-4', 'ring-sky-300');
+        const id = e.dataTransfer.getData('text/plain');
+        if (id) placeMatchWord(id, zone.dataset.bucket);
+      });
+    });
+
+    document.getElementById('newMatchBtn').addEventListener('click', startMatchRound);
+
+    // Quiz listeners
+    document.querySelectorAll('.qfilter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.qfilter === 'custom' && state.customWords.length === 0) {
+          switchTab('custom');
+          return;
+        }
+        state.quizFilter = btn.dataset.qfilter;
+        nextQuizWord();
+      });
+    });
+
+    document.getElementById('quizSpeakBtn').addEventListener('click', () => {
+      if (state.quizCurrent) speakText(state.quizCurrent.word);
+    });
+
+    document.getElementById('quizHintBtn').addEventListener('click', () => {
+      if (!state.quizCurrent) return;
+      const el = document.getElementById('quizHintText');
+      el.textContent = getHintForWord(state.quizCurrent);
+      el.classList.remove('hidden');
+    });
+
+    document.getElementById('ansHardBtn').addEventListener('click', () => answerQuiz('hard'));
+    document.getElementById('ansSoftBtn').addEventListener('click', () => answerQuiz('soft'));
+    document.getElementById('quizNextBtn').addEventListener('click', nextQuizWord);
+
+    // Custom Words Form
+    document.getElementById('customWordForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = document.getElementById('customWordInput').value;
+      const mode = document.getElementById('customTypeSelect').value;
+      const msgEl = document.getElementById('customFormMsg');
+
+      const tokens = raw.split(/[\n,]+/).map(s => s.trim().replace(/[^a-zA-Z]/g, '')).filter(Boolean);
+      if (tokens.length === 0) {
+        msgEl.textContent = 'Please type at least one word!';
+        msgEl.className = 'text-sm font-bold text-rose-700';
+        msgEl.classList.remove('hidden');
+        return;
+      }
+
+      let added = 0;
+      let skippedNoG = 0;
+      tokens.forEach(tok => {
+        if (!tok.toLowerCase().includes('g')) {
+          skippedNoG++;
+          return;
+        }
+        const exists = state.customWords.some(w => w.word.toLowerCase() === tok.toLowerCase());
+        if (exists) return;
+        const type = mode === 'auto' ? detectGType(tok) : mode;
+        state.customWords.unshift({
+          id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          word: tok.toLowerCase(),
+          type,
+          emoji: '✏️',
+          source: 'custom'
+        });
+        added++;
+      });
+
+      saveCustomWords();
+      renderCustomWords();
+      document.getElementById('customWordInput').value = '';
+
+      if (added > 0) {
+        msgEl.textContent = `Added ${added} word${added > 1 ? 's' : ''}!${skippedNoG ? ` (Skipped ${skippedNoG} without the letter G.)` : ''}`;
+        msgEl.className = 'text-sm font-bold text-emerald-700';
+      } else {
+        msgEl.textContent = skippedNoG ? 'Words must contain the letter G!' : 'Those words are already in your list.';
+        msgEl.className = 'text-sm font-bold text-amber-700';
+      }
+      msgEl.classList.remove('hidden');
+    });
+
+    document.getElementById('customWordsList').addEventListener('click', (e) => {
+      const toggleBtn = e.target.closest('.toggle-type-btn');
+      if (toggleBtn) {
+        const w = state.customWords.find(item => item.id === toggleBtn.dataset.toggleId);
+        if (w) {
+          w.type = w.type === 'hard' ? 'soft' : 'hard';
+          saveCustomWords();
+          renderCustomWords();
+        }
+        return;
+      }
+      const delBtn = e.target.closest('.del-word-btn');
+      if (delBtn) {
+        state.customWords = state.customWords.filter(item => item.id !== delBtn.dataset.delId);
+        saveCustomWords();
+        renderCustomWords();
+      }
+    });
+
+    document.getElementById('clearCustomBtn').addEventListener('click', () => {
+      state.customWords = [];
+      saveCustomWords();
+      if (state.quizFilter === 'custom') state.quizFilter = 'all';
+      renderCustomWords();
+    });
+
+    document.getElementById('practiceCustomBtn').addEventListener('click', () => {
+      if (state.customWords.length === 0) {
+        const msgEl = document.getElementById('customFormMsg');
+        msgEl.textContent = 'Add at least one custom word first!';
+        msgEl.className = 'text-sm font-bold text-amber-700';
+        msgEl.classList.remove('hidden');
+        return;
+      }
+      state.quizFilter = 'custom';
+      switchTab('quiz');
+      nextQuizWord();
+    });
+
+    // ---------- INIT ----------
+    document.getElementById('starCount').textContent = state.stars;
+    renderBuilder();
+    startMatchRound();
+    nextQuizWord();
+    renderCustomWords();
+  </script>
+</body>
+</html>
