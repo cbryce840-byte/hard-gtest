@@ -307,8 +307,14 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Your Custom Word List (<span id="customListCount">0</span>)</h3>
           <div class="flex flex-wrap gap-2">
-            <button id="practiceCustomBtn" type="button" class="bg-violet-600 hover:bg-violet-700 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition cursor-pointer">
+            <button id="practiceCustomMatchBtn" type="button" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm transition cursor-pointer">
+              🧩 Play in Word Match
+            </button>
+            <button id="practiceCustomBtn" type="button" class="bg-violet-600 hover:bg-violet-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm transition cursor-pointer">
               🎯 Practice These in Quiz
+            </button>
+            <button id="copyCustomBtn" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-2 rounded-xl text-xs sm:text-sm transition cursor-pointer">
+              📋 Copy List
             </button>
             <button id="clearCustomBtn" type="button" class="bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-600 font-bold px-3 py-2 rounded-xl text-xs sm:text-sm transition cursor-pointer">
               Clear All
@@ -427,24 +433,66 @@
       quizStreak: 0
     };
 
-    try {
-      const saved = localStorage.getItem('softHardG_customWords_v1');
-      if (saved) state.customWords = JSON.parse(saved);
-      const savedStars = localStorage.getItem('softHardG_stars_v1');
-      if (savedStars) state.stars = parseInt(savedStars, 10) || 0;
-    } catch (e) {}
+    function loadPersistedState() {
+      let loadedWords = null;
+      let loadedStars = null;
+      try {
+        const saved = localStorage.getItem('softHardG_customWords_v1');
+        if (saved) loadedWords = JSON.parse(saved);
+        const savedStars = localStorage.getItem('softHardG_stars_v1');
+        if (savedStars) loadedStars = parseInt(savedStars, 10);
+      } catch (e) {}
+
+      if (!loadedWords) {
+        try {
+          if (window.name && window.name.startsWith('SOFT_HARD_G:')) {
+            const parsed = JSON.parse(window.name.slice('SOFT_HARD_G:'.length));
+            if (Array.isArray(parsed.customWords)) loadedWords = parsed.customWords;
+            if (typeof parsed.stars === 'number') loadedStars = parsed.stars;
+          }
+        } catch (e) {}
+      }
+
+      if (!loadedWords) {
+        try {
+          const hash = window.location.hash || '';
+          const m = hash.match(/words=([^&]+)/);
+          if (m) {
+            const parsed = JSON.parse(decodeURIComponent(m[1]));
+            if (Array.isArray(parsed)) loadedWords = parsed;
+          }
+        } catch (e) {}
+      }
+
+      if (Array.isArray(loadedWords)) state.customWords = loadedWords;
+      if (typeof loadedStars === 'number' && !isNaN(loadedStars)) state.stars = loadedStars;
+    }
 
     function saveCustomWords() {
       try {
         localStorage.setItem('softHardG_customWords_v1', JSON.stringify(state.customWords));
       } catch (e) {}
+      try {
+        window.name = 'SOFT_HARD_G:' + JSON.stringify({ customWords: state.customWords, stars: state.stars });
+      } catch (e) {}
+      try {
+        const encoded = encodeURIComponent(JSON.stringify(state.customWords));
+        if (encoded.length < 3500) {
+          history.replaceState(null, '', '#words=' + encoded);
+        }
+      } catch (e) {}
     }
+
+    loadPersistedState();
 
     function addStar(amount = 1) {
       state.stars += amount;
       document.getElementById('starCount').textContent = state.stars;
       try {
         localStorage.setItem('softHardG_stars_v1', String(state.stars));
+      } catch (e) {}
+      try {
+        window.name = 'SOFT_HARD_G:' + JSON.stringify({ customWords: state.customWords, stars: state.stars });
       } catch (e) {}
       if (state.stars > 0 && state.stars % 5 === 0 && typeof confetti === 'function') {
         confetti({ particleCount: 55, spread: 60, origin: { y: 0.7 } });
@@ -671,7 +719,10 @@
             <div draggable="true" data-match-id="${w.id}" class="match-card flex items-center justify-between gap-2 bg-white hover:bg-sky-50 border-2 ${isSel ? 'border-sky-500 word-card-selected' : 'border-slate-200'} rounded-2xl px-3.5 py-3 shadow-xs transition cursor-pointer select-none">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="text-2xl shrink-0">${w.emoji || '📝'}</span>
-                <span class="font-extrabold text-base sm:text-lg text-slate-900 truncate">${w.word}</span>
+                <div class="min-w-0">
+                  <span class="font-extrabold text-base sm:text-lg text-slate-900 truncate block">${w.word}</span>
+                  ${w.source === 'custom' ? '<span class="inline-block text-[10px] font-bold uppercase tracking-wide text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded">Custom</span>' : ''}
+                </div>
               </div>
               <button type="button" data-say="${w.word}" class="say-btn shrink-0 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-sm cursor-pointer" title="Hear word">🔊</button>
             </div>
@@ -915,7 +966,7 @@
       const mode = document.getElementById('customTypeSelect').value;
       const msgEl = document.getElementById('customFormMsg');
 
-      const tokens = raw.split(/[\n,]+/).map(s => s.trim().replace(/[^a-zA-Z]/g, '')).filter(Boolean);
+      const tokens = raw.split(/[\s,;]+/).map(s => s.trim().replace(/[^a-zA-Z]/g, '')).filter(Boolean);
       if (tokens.length === 0) {
         msgEl.textContent = 'Please type at least one word!';
         msgEl.className = 'text-sm font-bold text-rose-700';
@@ -945,6 +996,8 @@
 
       saveCustomWords();
       renderCustomWords();
+      startMatchRound();
+      if (state.quizFilter === 'custom') nextQuizWord();
       document.getElementById('customWordInput').value = '';
 
       if (added > 0) {
@@ -965,6 +1018,7 @@
           w.type = w.type === 'hard' ? 'soft' : 'hard';
           saveCustomWords();
           renderCustomWords();
+          startMatchRound();
         }
         return;
       }
@@ -973,6 +1027,7 @@
         state.customWords = state.customWords.filter(item => item.id !== delBtn.dataset.delId);
         saveCustomWords();
         renderCustomWords();
+        startMatchRound();
       }
     });
 
@@ -981,6 +1036,48 @@
       saveCustomWords();
       if (state.quizFilter === 'custom') state.quizFilter = 'all';
       renderCustomWords();
+      startMatchRound();
+    });
+
+    document.getElementById('practiceCustomMatchBtn').addEventListener('click', () => {
+      if (state.customWords.length === 0) {
+        const msgEl = document.getElementById('customFormMsg');
+        msgEl.textContent = 'Add at least one custom word first!';
+        msgEl.className = 'text-sm font-bold text-amber-700';
+        msgEl.classList.remove('hidden');
+        return;
+      }
+      startMatchRound();
+      switchTab('match');
+    });
+
+    document.getElementById('copyCustomBtn').addEventListener('click', () => {
+      const msgEl = document.getElementById('customFormMsg');
+      if (state.customWords.length === 0) {
+        msgEl.textContent = 'No custom words to copy yet!';
+        msgEl.className = 'text-sm font-bold text-amber-700';
+        msgEl.classList.remove('hidden');
+        return;
+      }
+      const text = state.customWords.map(w => w.word).join(', ');
+      let copied = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text);
+          copied = true;
+        }
+      } catch (e) {}
+      if (!copied) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); copied = true; } catch (e) {}
+        document.body.removeChild(ta);
+      }
+      msgEl.textContent = 'Copied your word list: ' + text;
+      msgEl.className = 'text-sm font-bold text-emerald-700';
+      msgEl.classList.remove('hidden');
     });
 
     document.getElementById('practiceCustomBtn').addEventListener('click', () => {
